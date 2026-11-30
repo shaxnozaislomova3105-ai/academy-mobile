@@ -11,6 +11,7 @@ import React, { useEffect } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { ConfettiProvider } from "@/components/Confetti";
 import { WEB_MAX_WIDTH } from "@/constants/layout";
 import { AcademyProvider, useAcademy } from "@/context/AcademyContext";
 import { useColors } from "@/hooks/useColors";
@@ -69,11 +70,13 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={styles.column}>
-        <Providers>
-          <Stack screenOptions={{ headerShown: false }} />
-        </Providers>
-      </View>
+      <ConfettiProvider>
+        <View style={styles.column}>
+          <Providers>
+            <Stack screenOptions={{ headerShown: false }} />
+          </Providers>
+        </View>
+      </ConfettiProvider>
     </GestureHandlerRootView>
   );
 }
