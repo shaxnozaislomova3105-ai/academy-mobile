@@ -4,6 +4,7 @@ import { Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-na
 import { BugExercise, Exercise, FillExercise, ParsonsExercise } from "@/data/courses";
 import { useColors } from "@/hooks/useColors";
 import { supabase } from "@/lib/supabase";
+import { Confetti } from "./Confetti";
 
 interface Props {
   lessonId: string;
@@ -75,6 +76,7 @@ function ExerciseCard({ lessonId, index, exercise, color }: { lessonId: string; 
   const [selectedLine, setSelectedLine] = useState<number | null>(null);
   const [pool] = useState<number[]>(() => (exercise.type === "parsons" ? shuffledPool(exercise) : []));
   const [chosen, setChosen] = useState<number[]>([]);
+  const [burst, setBurst] = useState(0);
 
   const check = () => {
     let correct: boolean;
@@ -92,6 +94,7 @@ function ExerciseCard({ lessonId, index, exercise, color }: { lessonId: string; 
       correct = selectedLine === exercise.bugLine;
     }
     setResult(correct ? "correct" : "wrong");
+    if (correct) setBurst((b) => b + 1);
     saveAttempt(lessonId, index, correct, hintsUsed);
   };
 
@@ -159,6 +162,7 @@ function ExerciseCard({ lessonId, index, exercise, color }: { lessonId: string; 
             {exercise.type !== "bug" && exercise.expected ? ` Natija: ${exercise.expected}` : ""}
             {exercise.type === "bug" ? ` ${exercise.explanation}` : ""}
           </Text>
+          <Confetti burst={burst} />
         </View>
       )}
       {result === "wrong" && (

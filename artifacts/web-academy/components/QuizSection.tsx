@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useAcademy } from "@/context/AcademyContext";
 import { useColors } from "@/hooks/useColors";
+import { Confetti } from "./Confetti";
 
 export interface QuizQuestion {
   question: string;
@@ -31,6 +32,7 @@ export function QuizSection({ lessonId, questions, color }: Props) {
   const [finished, setFinished] = useState(false);
   const [bestScore, setBestScore] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [burst, setBurst] = useState(0);
 
   const KEY = session ? `quiz_${session.user.id}_${lessonId}` : null;
 
@@ -48,6 +50,7 @@ export function QuizSection({ lessonId, questions, color }: Props) {
     setAnswerState(isCorrect ? "correct" : "wrong");
     if (isCorrect) {
       setScore((s) => s + 1);
+      setBurst((b) => b + 1);
       if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } else {
       if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
@@ -132,6 +135,7 @@ export function QuizSection({ lessonId, questions, color }: Props) {
                 >
                   {pct}%
                 </Text>
+                {pct >= 90 && <Confetti burst={1} />}
               </View>
               <Text style={[styles.resultTitle, { color: colors.foreground }]}>
                 {pct >= 90 ? "A'lo natija!" : pct >= 70 ? "Yaxshi!" : "Qayta urinib ko'ring"}
@@ -193,6 +197,7 @@ export function QuizSection({ lessonId, questions, color }: Props) {
                     )}
                   </View>
                   <Text style={[styles.optionText, { color: colors.foreground }]}>{opt}</Text>
+                  {answerState === "correct" && idx === q.correct && <Confetti burst={burst} />}
                 </Pressable>
               ))}
 
