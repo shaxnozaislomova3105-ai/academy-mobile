@@ -43,15 +43,19 @@ export interface StudentLessonRow {
   exercise_hints: number | null;
 }
 
-/** O'qituvchiga biriktirilgan sinflar; o'qituvchi bo'lmasa bo'sh ro'yxat */
+/** Sinf kodisiz ro'yxatdan o'tganlar ("Foydalanuvchilar") uchun shartli identifikator */
+export const UNASSIGNED = "unassigned";
+const classParam = (classId: string) => (classId === UNASSIGNED ? null : classId);
+
+/** O'qituvchiga biriktirilgan sinflar va oxirida "Foydalanuvchilar"; o'qituvchi bo'lmasa bo'sh ro'yxat */
 export async function fetchTeacherClasses(): Promise<TeacherClass[]> {
   const { data, error } = await supabase.rpc("my_teacher_classes");
   if (error) throw error;
-  return data ?? [];
+  return (data ?? []).map((c: TeacherClass) => ({ ...c, class_id: c.class_id ?? UNASSIGNED }));
 }
 
 export async function fetchClassOverview(classId: string): Promise<StudentOverview[]> {
-  const { data, error } = await supabase.rpc("teacher_class_overview", { p_class: classId });
+  const { data, error } = await supabase.rpc("teacher_class_overview", { p_class: classParam(classId) });
   if (error) throw error;
   return data ?? [];
 }
@@ -64,7 +68,7 @@ export async function fetchStudentDetail(studentId: string): Promise<StudentLess
 
 /** Sinf bo'yicha mashqlar; eng kam yechilganlari birinchi */
 export async function fetchExerciseStats(classId: string): Promise<ExerciseStat[]> {
-  const { data, error } = await supabase.rpc("teacher_exercise_stats", { p_class: classId });
+  const { data, error } = await supabase.rpc("teacher_exercise_stats", { p_class: classParam(classId) });
   if (error) throw error;
   return data ?? [];
 }

@@ -20,6 +20,7 @@ import {
   formatDate,
   StudentOverview,
   TeacherClass,
+  UNASSIGNED,
 } from "@/lib/teacher";
 
 export default function TeacherPanelScreen() {
@@ -151,7 +152,9 @@ export default function TeacherPanelScreen() {
             ) : view === "exercises" ? (
               exerciseStats.length === 0 ? (
                 <Text style={[styles.note, { color: colors.mutedForeground }]}>
-                  Bu sinfda hali mashq yechilmagan.
+                  {activeClass === UNASSIGNED
+                    ? "Foydalanuvchilar hali mashq yechmagan."
+                    : "Bu sinfda hali mashq yechilmagan."}
                 </Text>
               ) : (
                 <>
@@ -183,7 +186,9 @@ export default function TeacherPanelScreen() {
               )
             ) : students.length === 0 ? (
               <Text style={[styles.note, { color: colors.mutedForeground }]}>
-                Bu sinfda hali ro'yxatdan o'tgan o'quvchi yo'q.
+                {activeClass === UNASSIGNED
+                  ? "Sinf kodisiz ro'yxatdan o'tgan foydalanuvchi hali yo'q."
+                  : "Bu sinfda hali ro'yxatdan o'tgan o'quvchi yo'q."}
               </Text>
             ) : (
               students.map((st) => (
